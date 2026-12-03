@@ -30,7 +30,7 @@ TTS_LITE_MODEL = "gemini-3.8-flash-lite-tts"
 DEFAULT_TTS_VOICE = "Kore"
 
 # gemini-live-2.5-flash-preview and gemini-2.0-flash-live-001 shut down Dec 9 2025.
-DEFAULT_LIVE_MODEL = "gemini-3.8-live"
+DEFAULT_LIVE_MODEL = "gemini-4-live"
 
 TTS_MODELS: dict[str, str] = {
     DEFAULT_TTS_MODEL: "Gemini 3.8 Flash TTS (GA, default, highest quality)",
@@ -48,7 +48,9 @@ _TTS_ALIASES: dict[str, str] = {
 }
 
 LIVE_MODELS: dict[str, str] = {
-    DEFAULT_LIVE_MODEL: "Gemini 3.8 Live (GA, low-latency audio-to-audio)",
+    DEFAULT_LIVE_MODEL: "Gemini 4 Live (preview, default; fast by default, thinking_level opt-in)",
+    "gemini-4-live-translate": "Gemini 4 Live Translate (stable, speech-to-speech translation, 70+ languages, audio in only)",
+    "gemini-3.8-live": "Gemini 3.8 Live (GA, fallback; no thinking_config)",
 }
 
 

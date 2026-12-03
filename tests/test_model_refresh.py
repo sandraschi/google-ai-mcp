@@ -57,7 +57,7 @@ def test_defaults_are_current():
     assert DEFAULT_OMNI_MODEL == "gemini-omni-1.1-flash"
     assert DEFAULT_LYRIA_MODEL == "lyria-3.5"
     assert DEFAULT_TTS_MODEL == "gemini-3.8-flash-tts"
-    assert DEFAULT_LIVE_MODEL == "gemini-3.8-live"
+    assert DEFAULT_LIVE_MODEL == "gemini-4-live"
     assert DEFAULT_EMBEDDING_MODEL == "gemini-embedding-001"
 
 
