@@ -41,7 +41,7 @@ from google_ai_mcp.clients_registry import (
     refresh_cached_clients,
 )
 
-# â”€â”€ Structured logging â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ── Structured logging ────────────────────────────────────────────────────────
 
 structlog.configure(
     processors=[
@@ -110,7 +110,7 @@ class GoogleAIMCP:
     def _register_tools(self) -> None:
         """Register all Google AI MCP tools with the FastMCP server."""
 
-        # â”€â”€ google_ai_chat â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        # ── google_ai_chat ────────────────────────────────────────────────────
 
         @self.mcp.tool()
         async def google_ai_chat(
@@ -167,7 +167,7 @@ class GoogleAIMCP:
                 logger.error("chat_failed", error=str(exc))
                 return {"success": False, "message": f"Chat failed: {exc!s}", "data": {}}
 
-        # â”€â”€ google_ai_image â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        # ── google_ai_image ───────────────────────────────────────────────────
 
         @self.mcp.tool()
         async def google_ai_image(
@@ -222,7 +222,7 @@ class GoogleAIMCP:
                 logger.error("image_generation_failed", error=str(exc))
                 return {"success": False, "message": f"Image generation failed: {exc!s}", "data": {}}
 
-        # â”€â”€ google_ai_video â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        # ── google_ai_video ───────────────────────────────────────────────────
 
         @self.mcp.tool()
         async def google_ai_video(
@@ -284,7 +284,7 @@ class GoogleAIMCP:
                 logger.error("video_generation_failed", error=str(exc))
                 return {"success": False, "message": f"Video generation failed: {exc!s}", "data": {}}
 
-        # â”€â”€ google_ai_omni â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        # ── google_ai_omni ────────────────────────────────────────────────────
 
         @self.mcp.tool()
         async def google_ai_omni(
@@ -365,7 +365,7 @@ class GoogleAIMCP:
                 logger.error("omni_generation_failed", error=str(exc))
                 return {"success": False, "message": f"Omni generation failed: {exc!s}", "data": {}}
 
-        # â”€â”€ google_ai_music â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        # ── google_ai_music ───────────────────────────────────────────────────
 
         @self.mcp.tool()
         async def google_ai_music(
@@ -425,7 +425,7 @@ class GoogleAIMCP:
                 logger.error("music_generation_failed", error=str(exc))
                 return {"success": False, "message": f"Music generation failed: {exc!s}", "data": {}}
 
-        # â”€â”€ google_ai_speech â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        # ── google_ai_speech ──────────────────────────────────────────────────
 
         @self.mcp.tool()
         async def google_ai_speech(
@@ -495,7 +495,7 @@ class GoogleAIMCP:
                 logger.error("tts_failed", error=str(exc))
                 return {"success": False, "message": f"TTS failed: {exc!s}", "data": {}}
 
-        # â”€â”€ google_ai_embeddings â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        # ── google_ai_embeddings ──────────────────────────────────────────────
 
         @self.mcp.tool()
         async def google_ai_embeddings(
@@ -555,7 +555,7 @@ class GoogleAIMCP:
                 logger.error("embedding_failed", error=str(exc))
                 return {"success": False, "message": f"Embedding generation failed: {exc!s}", "data": {}}
 
-        # â”€â”€ google_ai_status â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        # ── google_ai_status ──────────────────────────────────────────────────
 
         @self.mcp.tool()
         async def google_ai_status() -> dict[str, Any]:
@@ -616,7 +616,7 @@ class GoogleAIMCP:
                 "message": f"Google AI MCP v0.2.0 - {available_count}/{len(services)} services available",
             }
 
-        # â”€â”€ google_ai_world â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        # ── google_ai_world ────────────────────────────────────────────────────
 
         @self.mcp.tool()
         async def google_ai_world(
@@ -768,7 +768,7 @@ class GoogleAIMCP:
             return PrefabApp(view=view, title="Google AI MCP Status")
 
 
-# â”€â”€ Global instance â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ── Global instance ───────────────────────────────────────────────────────────
 
 google_ai_mcp = GoogleAIMCP()
 
@@ -847,7 +847,7 @@ def create_app() -> FastAPI:
             "total_services": len(services),
         }
 
-    # â”€â”€ Mount REST routes from web.py (if available) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    # ── Mount REST routes from web.py (if available) ──────────────────────────
     try:
         from google_ai_mcp.web import setup_routes
 
