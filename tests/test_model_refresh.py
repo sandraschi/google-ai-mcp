@@ -5,11 +5,12 @@ All tests force mock mode (no env keys, settings file bypassed), so they never h
 
 from __future__ import annotations
 
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
 
-from google_ai_mcp import clients_registry
+from google_ai_mcp import clients_registry, lyria_client
 from google_ai_mcp.chat_client import DEFAULT_CHAT_MODEL, resolve_chat_model
 from google_ai_mcp.embeddings_client import DEFAULT_EMBEDDING_MODEL, resolve_embedding_model
 from google_ai_mcp.imagen_client import DEFAULT_IMAGE_MODEL, resolve_image_model
@@ -55,7 +56,7 @@ def test_defaults_are_current():
     assert DEFAULT_IMAGE_MODEL == "gemini-nano-banana-2.1"
     assert DEFAULT_VEO_MODEL == "veo-3.1-generate-001"
     assert DEFAULT_OMNI_MODEL == "gemini-omni-1.1-flash"
-    assert DEFAULT_LYRIA_MODEL == "lyria-3.5"
+    assert DEFAULT_LYRIA_MODEL == "lyria-4"
     assert DEFAULT_TTS_MODEL == "gemini-3.8-flash-tts"
     assert DEFAULT_LIVE_MODEL == "gemini-4-live"
     assert DEFAULT_EMBEDDING_MODEL == "gemini-embedding-001"
@@ -72,8 +73,9 @@ def test_defaults_are_current():
         (resolve_veo_model, "veo-3.1-preview-002", "veo-3.1-generate-001"),
         (resolve_veo_model, "veo-3.0-fast-generate-001", "veo-3.1-fast-generate-001"),
         (resolve_omni_model, "gemini-omni-flash", "gemini-omni-1.1-flash"),
-        (_resolve_model_key, "lyria-3-pro-preview", "lyria-3.5"),
-        (_resolve_model_key, "lyria-002", "lyria-3.5"),
+        (_resolve_model_key, "lyria-3-pro-preview", "lyria-4"),
+        (_resolve_model_key, "lyria-002", "lyria-4"),
+        (_resolve_model_key, "lyria-3.5", "lyria-3.5"),
         (resolve_tts_model, "gemini-3.1-flash-tts-preview", TTS_LITE_MODEL),
         (resolve_tts_model, "gemini-2.5-pro-preview-tts", DEFAULT_TTS_MODEL),
         (resolve_embedding_model, "text-embedding-004", "gemini-embedding-001"),
@@ -159,6 +161,54 @@ async def test_lyria_clip_forces_30s(mock_clients):
     res = await client.generate_music("short loop", model=LYRIA3_CLIP, duration=120, output_path=None)
     assert res["success"] is True
     assert res["metadata"]["duration"] == 30
+
+
+class _FakeGenai:
+    """Records Client kwargs and calls; returns one tiny audio payload on either API."""
+
+    def __init__(self) -> None:
+        self.client_kwargs: dict[str, Any] = {}
+        self.calls: list[dict[str, Any]] = []
+
+    def Client(self, **kwargs: Any) -> Any:
+        self.client_kwargs = kwargs
+        audio = SimpleNamespace(data="SUQz", mime_type="audio/mpeg")
+
+        def create(**kw: Any) -> Any:
+            self.calls.append(kw)
+            return SimpleNamespace(output_audio=audio, output_text=None)
+
+        def generate_content(**kw: Any) -> Any:
+            self.calls.append(kw)
+            return SimpleNamespace(parts=[SimpleNamespace(text=None, inline_data=audio)], candidates=None)
+
+        return SimpleNamespace(interactions=SimpleNamespace(create=create), models=SimpleNamespace(generate_content=generate_content))
+
+
+async def test_lyria4_request_shape(monkeypatch, tmp_path):
+    fake = _FakeGenai()
+    monkeypatch.setattr(lyria_client, "genai", fake)
+    client = lyria_client.LyriaClient(api_key="test-key")
+    res = await client.generate_music("calm piano", duration=20, output_path=str(tmp_path), wav=True)
+    assert res["success"] is True
+    assert fake.client_kwargs["http_options"].api_version == "v1beta"
+    assert fake.client_kwargs["http_options"].timeout == 300_000
+    assert fake.calls[0]["model"] == "lyria-4"
+    assert fake.calls[0]["response_format"] == {"type": "audio", "mime_type": "audio/wav"}
+    assert res["metadata"]["duration"] == 45
+
+
+async def test_vertex_fallback_uses_lyria35(monkeypatch, tmp_path):
+    fake = _FakeGenai()
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+    monkeypatch.setattr(lyria_client, "genai", fake)
+    client = lyria_client.LyriaClient(project_id="test-project")
+    res = await client.generate_music("calm piano", model=None, duration=60, output_path=str(tmp_path))
+    assert res["success"] is True
+    assert fake.calls[0]["model"] == "lyria-3.5"
+    explicit = await client.generate_music("calm piano", model="lyria-4", duration=60, output_path=str(tmp_path))
+    assert explicit["success"] is False
+    assert "GOOGLE_API_KEY" in explicit["error"]
 
 
 async def test_omni_rejects_bad_duration(mock_clients):

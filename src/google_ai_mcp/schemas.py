@@ -42,7 +42,7 @@ class ImageGenerationRequest(BaseModel):
 
 class MusicGenerationRequest(BaseModel):
     prompt: str = Field(..., description="The prompt for music generation")
-    model: str = Field("lyria-3.5", description="Lyria model (lyria-3.5 full songs, lyria-3-clip-preview 30s clips)")
+    model: str = Field("lyria-4", description="Lyria model (lyria-4 full songs, lyria-3-clip-preview 30s clips)")
     num_tracks: int = Field(1, description="Number of tracks to generate (1-4)")
     client_id: str | None = Field(None, description="Optional client ID for tracking")
 

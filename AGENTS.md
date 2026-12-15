@@ -36,7 +36,7 @@ src/google_ai_mcp/
   chat_client.py       — Gemini/Gemma chat
   imagen_client.py     — Nano Banana image gen
   veo_client.py        — Veo 3.1 video gen
-  lyria_client.py      — Lyria 3 music gen
+  lyria_client.py      — Lyria 4 music gen
   speech_client.py     — One-shot TTS (not Live)
   embeddings_client.py — Text embeddings
   clients_registry.py  — LRU-cached client factory

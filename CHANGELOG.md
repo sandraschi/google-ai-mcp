@@ -1,4 +1,12 @@
 
+## [Unreleased] - 2026-12-15
+
+### Changed
+- Lyria default is now `lyria-4` (48 kHz, 45 s to 5 min, $0.10 per request). Older Lyria names resolve to it;
+  `lyria-3.5` stays selectable and is what the Vertex fallback uses, since Lyria 4 is not generally available there.
+- The Lyria client pins `v1beta` and a 300 s timeout, both needed for Lyria 4.
+- Requests under 45 s are raised to 45 s on Lyria 4; use `lyria-3-clip-preview` for 30 s clips.
+
 ## [Unreleased] — 2026-06-14
 
 ### Added

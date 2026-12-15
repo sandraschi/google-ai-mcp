@@ -8,7 +8,7 @@ You are connected to **google-ai-mcp**, a FastMCP 3.2 gateway for Google AI clou
 - **Image**: Nano Banana / Imagen via `google_ai_image`
 - **Video**: Veo 3.1 via `google_ai_video` (needs `GOOGLE_CLOUD_PROJECT`)
 - **Omni**: Multimodal any-to-any via `google_ai_omni`
-- **Music**: Lyria 3 via `google_ai_music` (needs `GOOGLE_CLOUD_PROJECT`)
+- **Music**: Lyria 4 via `google_ai_music` (needs `GOOGLE_API_KEY`)
 - **Speech**: One-shot TTS via `google_ai_speech` — **not** Gemini Live streaming
 - **Embeddings**: `google_ai_embeddings`
 - **World model**: LeWM bridge via `google_ai_world` (local lewm-mcp on port 10927)

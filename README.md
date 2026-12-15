@@ -40,7 +40,7 @@ just e2e
 | Chat | Gemini 3.1 Pro, Gemma 4 | GOOGLE_API_KEY |
 | Image | Nano Banana 2 / Pro | GOOGLE_API_KEY |
 | Video | Veo 3.1 Preview | GOOGLE_CLOUD_PROJECT |
-| Music | Lyria 3 Pro / Clip | GOOGLE_CLOUD_PROJECT |
+| Music | Lyria 4 / 3.5 / 3 Clip | GOOGLE_API_KEY (Vertex fallback: 3.5) |
 | Speech | Gemini TTS (one-shot) | GOOGLE_API_KEY |
 | Embeddings | gemini-embedding-001 | GOOGLE_API_KEY |
 | **World Model** (LeWM bridge) | LeWorldModel JEPA | lewm-mcp on port 10927 |

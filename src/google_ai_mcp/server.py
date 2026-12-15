@@ -2,7 +2,7 @@
 Google AI MCP Server - FastMCP 3.2 gateway for Google AI services.
 
 Model Context Protocol server wrapping Gemini/Gemma chat, Nano Banana / Pro image
-generation, Veo 3.1 video generation, Lyria 3 music generation, Google TTS,
+generation, Veo 3.1 video generation, Lyria 4 music generation, Google TTS,
 text embeddings, and fleet status monitoring.
 
 Standards:
@@ -83,7 +83,7 @@ class GoogleAIMCP:
     """Google AI MCP Server - FastMCP 3.2 gateway for Google AI cloud services.
 
     Provides MCP tools wrapping Gemini chat, Imagen (Nano Banana 2 / Pro),
-    Veo 3.1 video, Lyria 3 music, Google TTS, and text embeddings.
+    Veo 3.1 video, Lyria 4 music, Google TTS, and text embeddings.
     """
 
     def __init__(self) -> None:
@@ -372,12 +372,12 @@ class GoogleAIMCP:
             operation: Annotated[str, Field(description="Operation: 'generate' (create music) or 'list_models'.")] = "generate",
             prompt: Annotated[str | None, Field(description="Music description for generate mode.")] = None,
             model: Annotated[
-                str | None, Field(description="Model ID override (default lyria-3.5; 'lyria-3-clip-preview' for fixed 30s clips).")
+                str | None, Field(description="Model ID override (default lyria-4; 'lyria-3-clip-preview' for fixed 30s clips).")
             ] = None,
-            duration: Annotated[int, Field(description="Track duration in seconds.", ge=10, le=300)] = 30,
+            duration: Annotated[int, Field(description="Track duration in seconds. Lyria 4 makes at least 45 s.", ge=10, le=300)] = 60,
             num_tracks: Annotated[int, Field(description="Number of tracks to generate.", ge=1, le=4)] = 1,
         ) -> dict[str, Any]:
-            """Generate music with Lyria 3.5 (full songs) or Lyria 3 Clip (30s).
+            """Generate music with Lyria 4 (45 s to 5 min) or Lyria 3 Clip (30s).
 
             ## Return Format
             {success, message, data: {tracks: [urls], model: str, duration: int}} or {success, message, data: {models: list}}
@@ -577,7 +577,7 @@ class GoogleAIMCP:
                 ("imagen", get_imagen_client, "Nano Banana 2.1 / 2 / Pro"),
                 ("veo", get_veo_client, "Veo 3.1 Video (Vertex)"),
                 ("omni", get_omni_client, "Gemini Omni 1.1 Flash"),
-                ("lyria", get_lyria_client, "Lyria 3.5 Music"),
+                ("lyria", get_lyria_client, "Lyria 4 Music"),
                 ("speech", get_speech_client, "Gemini 3.8 TTS"),
                 ("embeddings", get_embeddings_client, "Embeddings"),
                 ("genie", get_genie_client, "Genie 4 (waitlist)"),
@@ -736,7 +736,7 @@ class GoogleAIMCP:
                 ("imagen", get_imagen_client, "Nano Banana / Imagen"),
                 ("veo", get_veo_client, "Veo 3.1 Video"),
                 ("omni", get_omni_client, "Gemini Omni Flash"),
-                ("lyria", get_lyria_client, "Lyria 3 Music"),
+                ("lyria", get_lyria_client, "Lyria 4 Music"),
                 ("speech", get_speech_client, "Google Cloud TTS"),
                 ("embeddings", get_embeddings_client, "Text Embeddings"),
             ]:
@@ -825,7 +825,7 @@ def create_app() -> FastAPI:
             ("imagen", get_imagen_client, "Nano Banana / Imagen"),
             ("veo", get_veo_client, "Veo 3.1 Video"),
             ("omni", get_omni_client, "Gemini Omni Flash"),
-            ("lyria", get_lyria_client, "Lyria 3 Music"),
+            ("lyria", get_lyria_client, "Lyria 4 Music"),
             ("speech", get_speech_client, "Google Cloud TTS"),
             ("embeddings", get_embeddings_client, "Text Embeddings"),
         ]:

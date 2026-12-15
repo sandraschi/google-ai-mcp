@@ -1,15 +1,18 @@
 """
 Lyria music generation.
 
-Models (Oct 2026, ai.google.dev/gemini-api/docs/music-generation):
-  lyria-3.5             stable, full-length songs (a couple of minutes, length steered by prompt), MP3/WAV
+Models (Dec 2026, aistudio.google.com/docs/music-generation):
+  lyria-4               default, songs of about 45 s to 5 min, 48 kHz, MP3/WAV, $0.10 per request
+  lyria-3.5             previous generation, still served; used on the Vertex fallback
   lyria-3-clip-preview  always 30 s clips, MP3; good for iterating on prompts
-  lyria-3-pro-preview   deprecated, replaced by lyria-3.5
+  lyria-3-pro-preview   deprecated, resolves to lyria-4
 
 Primary path: Gemini Developer API (GOOGLE_API_KEY) via the Interactions API
-(client.interactions.create), which is how Google documents Lyria 3.5.
+(client.interactions.create) on v1beta. Lyria 4 is not served on v1, and full songs need a
+long client timeout (Google suggests 300 s).
 Fallback path: Vertex (GOOGLE_CLOUD_PROJECT, location global) via generate_content,
-kept for setups without an API key. Whether lyria-3.5 is enabled on a given Vertex
+kept for setups without an API key. Lyria 4 is not generally available there, so the
+fallback uses lyria-3.5. Whether lyria-3.5 is enabled on a given Vertex
 project is not guaranteed; a 404 there is reported as an error, not masked.
 
 Legacy Lyria 1/2/3-preview names are accepted as aliases.
@@ -38,41 +41,48 @@ except ImportError:
     genai_types = None  # type: ignore[assignment]
     logger.warning("google-genai not installed - Lyria unavailable")
 
+LYRIA4 = "lyria-4"
 LYRIA35 = "lyria-3.5"
 LYRIA3_CLIP = "lyria-3-clip-preview"
-DEFAULT_LYRIA_MODEL = LYRIA35
+DEFAULT_LYRIA_MODEL = LYRIA4
 
-_CANONICAL_MODELS = frozenset({LYRIA35, LYRIA3_CLIP})
+LYRIA4_MIN_SECONDS = 45
+LYRIA_TIMEOUT_MS = 300_000
+
+_CANONICAL_MODELS = frozenset({LYRIA4, LYRIA35, LYRIA3_CLIP})
 
 # alias (lowercase) -> current model id
 _LYRIA_ALIASES: dict[str, str] = {
-    "lyria": LYRIA35,
+    "lyria": LYRIA4,
+    "lyria-4": LYRIA4,
+    "lyria-4.0": LYRIA4,
     "lyria-3.5": LYRIA35,
     "lyria-35": LYRIA35,
     "lyria-clip": LYRIA3_CLIP,
     "lyria-3-clip": LYRIA3_CLIP,
-    # Lyria 3 Pro preview is deprecated in favour of 3.5
-    "lyria-3": LYRIA35,
-    "lyria-3-pro": LYRIA35,
-    "lyria-3-pro-preview": LYRIA35,
+    # Lyria 3 Pro preview is deprecated
+    "lyria-3": LYRIA4,
+    "lyria-3-pro": LYRIA4,
+    "lyria-3-pro-preview": LYRIA4,
     # Older product / UI names
-    "lyria-2": LYRIA35,
-    "lyria-002": LYRIA35,
-    "lyria-2.0-music-generation": LYRIA35,
+    "lyria-2": LYRIA4,
+    "lyria-002": LYRIA4,
+    "lyria-2.0-music-generation": LYRIA4,
     "lyria-1.0-music-generation": LYRIA3_CLIP,
-    "music-lyra-1.1": LYRIA35,
-    "lyria-en-001": LYRIA35,
-    "musicfx": LYRIA35,
+    "music-lyra-1.1": LYRIA4,
+    "lyria-en-001": LYRIA4,
+    "musicfx": LYRIA4,
     "lyria-realtime": LYRIA3_CLIP,
 }
 
 LYRIA_MODELS: dict[str, str] = {
-    LYRIA35: "Lyria 3.5 - full-length songs (stable, default)",
+    LYRIA4: "Lyria 4 - songs of 45 s to 5 min, 48 kHz (default)",
+    LYRIA35: "Lyria 3.5 - previous generation, full-length songs",
     LYRIA3_CLIP: "Lyria 3 Clip - fixed 30s clips (preview)",
-    "lyria-3": "Legacy alias -> Lyria 3.5",
-    "lyria-3-pro-preview": "Deprecated -> Lyria 3.5",
-    "lyria-2": "Legacy alias -> Lyria 3.5",
-    "lyria-002": "Legacy API id -> Lyria 3.5",
+    "lyria-3": "Legacy alias -> Lyria 4",
+    "lyria-3-pro-preview": "Deprecated -> Lyria 4",
+    "lyria-2": "Legacy alias -> Lyria 4",
+    "lyria-002": "Legacy API id -> Lyria 4",
     "lyria-realtime": "Legacy alias -> Lyria 3 Clip",
 }
 
@@ -105,7 +115,10 @@ class LyriaClient:
 
         try:
             if self.api_key:
-                self._genai_client = genai.Client(api_key=self.api_key)
+                self._genai_client = genai.Client(
+                    api_key=self.api_key,
+                    http_options=genai_types.HttpOptions(api_version="v1beta", timeout=LYRIA_TIMEOUT_MS),
+                )
                 self.backend = "gemini_api"
                 logger.info("Lyria: Gemini API client (Interactions) initialised.")
             elif self.project_id:
@@ -136,6 +149,8 @@ class LyriaClient:
     def _duration_bounds(self, model_id: str) -> tuple[int, int]:
         if model_id == LYRIA3_CLIP:
             return 30, 30
+        if model_id == LYRIA4:
+            return LYRIA4_MIN_SECONDS, 300
         return 10, 300
 
     @staticmethod
@@ -176,7 +191,7 @@ class LyriaClient:
         temperature: float = 1.0,
         wav: bool = False,
     ) -> dict[str, Any]:
-        _ = temperature  # not supported by Lyria 3.x; kept for call-site compatibility
+        _ = temperature  # not supported by Lyria; kept for call-site compatibility
 
         validation = self.validate_prompt(prompt)
         if not validation["valid"]:
@@ -186,9 +201,18 @@ class LyriaClient:
 
         requested = (model or DEFAULT_LYRIA_MODEL).strip()
         actual_model = _resolve_model_key(model)
+        if self.backend == "vertex" and actual_model == LYRIA4:
+            if model and model.strip().lower() == LYRIA4:
+                return {
+                    "success": False,
+                    "error": "lyria-4 needs the Gemini API: set GOOGLE_API_KEY, or use lyria-3.5 on Vertex.",
+                }
+            actual_model = LYRIA35
         dmin, dmax = self._duration_bounds(actual_model)
         if actual_model == LYRIA3_CLIP:
             duration = 30  # fixed by the model
+        elif actual_model == LYRIA4 and duration < dmin:
+            duration = dmin  # the model does not make shorter songs; metadata reports the real target
         elif duration < dmin or duration > dmax:
             return {"success": False, "error": f"Duration must be between {dmin} and {dmax} seconds for {actual_model}."}
 
@@ -205,7 +229,9 @@ class LyriaClient:
         def _call() -> tuple[bytes | None, str, str | None]:
             if self.backend == "gemini_api":
                 kwargs: dict[str, Any] = {"model": actual_model, "input": enhanced_prompt}
-                if wav and actual_model == LYRIA35:
+                if wav and actual_model == LYRIA4:
+                    kwargs["response_format"] = {"type": "audio", "mime_type": "audio/wav"}
+                elif wav and actual_model == LYRIA35:
                     kwargs["response_format"] = {"type": "audio"}
                 return self._audio_from_interaction(self._genai_client.interactions.create(**kwargs))
             response = self._genai_client.models.generate_content(
@@ -263,7 +289,7 @@ class LyriaClient:
         low = err.lower()
         if "not found" in low or "404" in err:
             user_message = (
-                "Lyria model not found. With GOOGLE_API_KEY use lyria-3.5 or lyria-3-clip-preview; "
+                "Lyria model not found. With GOOGLE_API_KEY use lyria-4, lyria-3.5 or lyria-3-clip-preview; "
                 "on the Vertex fallback the model may not be enabled for this project."
             )
         elif "permission" in low or "403" in err:

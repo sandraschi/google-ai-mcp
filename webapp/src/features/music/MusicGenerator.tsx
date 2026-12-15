@@ -56,8 +56,8 @@ interface MusicGenerationStatus {
 const MusicGenerator: React.FC = () => {
   const [request, setRequest] = useState<MusicGenerationRequest>({
     prompt: "",
-    model: "lyria-3.5",
-    duration: 30,
+    model: "lyria-4",
+    duration: 60,
     genre: "electronic",
     mood: "energetic",
     tempo: "medium",
@@ -115,7 +115,8 @@ const MusicGenerator: React.FC = () => {
   ];
 
   const models = [
-    { value: "lyria-3.5", label: "Lyria 3.5 (full songs, default)" },
+    { value: "lyria-4", label: "Lyria 4 (45 s to 5 min, default)" },
+    { value: "lyria-3.5", label: "Lyria 3.5 (previous generation)" },
     { value: "lyria-3-clip-preview", label: "Lyria 3 Clip (fixed 30s)" },
   ];
 

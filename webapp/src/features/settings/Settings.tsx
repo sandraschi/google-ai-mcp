@@ -107,8 +107,8 @@ const Settings: React.FC = () => {
     },
 
     music: {
-      model: "lyria-3.5",
-      defaultDuration: 30,
+      model: "lyria-4",
+      defaultDuration: 60,
       defaultGenre: "electronic",
       defaultMood: "energetic",
     },
@@ -587,7 +587,8 @@ const Settings: React.FC = () => {
                       handleSettingChange("music", "model", e.target.value)
                     }
                   >
-                    <MenuItem value="lyria-3.5">Lyria 3.5 (default)</MenuItem>
+                    <MenuItem value="lyria-4">Lyria 4 (default)</MenuItem>
+                    <MenuItem value="lyria-3.5">Lyria 3.5</MenuItem>
                     <MenuItem value="lyria-3-clip-preview">
                       Lyria 3 Clip (30s)
                     </MenuItem>
