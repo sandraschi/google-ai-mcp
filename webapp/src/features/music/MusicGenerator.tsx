@@ -57,7 +57,7 @@ const MusicGenerator: React.FC = () => {
   const [request, setRequest] = useState<MusicGenerationRequest>({
     prompt: "",
     model: "lyria-4",
-    duration: 60,
+    duration: 45,
     genre: "electronic",
     mood: "energetic",
     tempo: "medium",
@@ -197,7 +197,8 @@ const MusicGenerator: React.FC = () => {
             setIsGenerating(false);
             clearInterval(pollInterval);
             if (status.output_path) {
-              setAudioUrl(status.output_path);
+              // output_path is a path on the server's disk, not a URL
+              setAudioUrl(`${API_BASE}/api/v1/music/download/${generationId}`);
             }
           } else if (status.status === "failed") {
             setIsGenerating(false);
@@ -405,9 +406,9 @@ const MusicGenerator: React.FC = () => {
                     onChange={(_, value) =>
                       setRequest({ ...request, duration: value as number })
                     }
-                    min={10}
-                    max={60}
-                    step={5}
+                    min={45}
+                    max={300}
+                    step={15}
                     marks
                     disabled={isGenerating}
                   />

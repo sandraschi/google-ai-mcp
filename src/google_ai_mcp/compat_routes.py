@@ -45,6 +45,13 @@ def _make_job(kind: str, result: dict[str, Any]) -> dict[str, Any]:
     return job
 
 
+def music_prompt(body: dict[str, Any]) -> str:
+    """Fold the UI's genre/mood/tempo/instrument choices into the prompt; Lyria only takes text."""
+    prompt = str(body.get("prompt") or "").strip()
+    hints = [f"{k}: {body[k]}" for k in ("genre", "mood", "tempo", "instrument") if body.get(k)]
+    return f"{prompt}\n\n({', '.join(hints)})" if prompt and hints else prompt
+
+
 def setup_compat_routes(app: FastAPI, deps: dict[str, Any]) -> None:
     """Register frontend compatibility routes."""
 
@@ -92,9 +99,9 @@ def setup_compat_routes(app: FastAPI, deps: dict[str, Any]) -> None:
         body = await req.json()
         client = get_lyria()
         result = await client.generate_music(
-            prompt=body.get("prompt", ""),
+            prompt=music_prompt(body),
             model=body.get("model"),
-            duration=body.get("duration", 30),
+            duration=body.get("duration", 45),
             num_tracks=body.get("num_tracks", 1),
         )
         return _make_job("music", result)

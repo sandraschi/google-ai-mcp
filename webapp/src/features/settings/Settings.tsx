@@ -108,7 +108,7 @@ const Settings: React.FC = () => {
 
     music: {
       model: "lyria-4",
-      defaultDuration: 60,
+      defaultDuration: 45,
       defaultGenre: "electronic",
       defaultMood: "energetic",
     },
@@ -608,7 +608,7 @@ const Settings: React.FC = () => {
                       Number.parseInt(e.target.value),
                     )
                   }
-                  inputProps={{ min: 10, max: 60, step: 5 }}
+                  inputProps={{ min: 45, max: 300, step: 15 }}
                 />
               </Grid>
               <Grid item xs={12} md={6}>

@@ -105,7 +105,7 @@ def setup_routes(app: FastAPI, mcp: FastMCP) -> None:
         result = await client.generate_music(
             prompt=body.get("prompt", ""),
             model=body.get("model"),
-            duration=body.get("duration", 30),
+            duration=body.get("duration", 45),
             num_tracks=body.get("num_tracks", 1),
         )
         return result

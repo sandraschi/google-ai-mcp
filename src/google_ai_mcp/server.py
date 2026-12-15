@@ -374,7 +374,7 @@ class GoogleAIMCP:
             model: Annotated[
                 str | None, Field(description="Model ID override (default lyria-4; 'lyria-3-clip-preview' for fixed 30s clips).")
             ] = None,
-            duration: Annotated[int, Field(description="Track duration in seconds. Lyria 4 makes at least 45 s.", ge=10, le=300)] = 60,
+            duration: Annotated[int, Field(description="Track duration in seconds. Lyria 4 makes at least 45 s.", ge=10, le=300)] = 45,
             num_tracks: Annotated[int, Field(description="Number of tracks to generate.", ge=1, le=4)] = 1,
         ) -> dict[str, Any]:
             """Generate music with Lyria 4 (45 s to 5 min) or Lyria 3 Clip (30s).

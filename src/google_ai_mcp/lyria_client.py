@@ -185,7 +185,7 @@ class LyriaClient:
         self,
         prompt: str,
         model: str = DEFAULT_LYRIA_MODEL,
-        duration: int = 30,
+        duration: int = LYRIA4_MIN_SECONDS,
         output_path: str | None = None,
         num_tracks: int = 1,
         temperature: float = 1.0,
